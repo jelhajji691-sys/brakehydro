@@ -16,6 +16,7 @@
 ## Pages principales
 
 - [Accueil](https://brakehydro.com/): gammes, véhicules, questions fréquentes, contact
+- [Flexible de frein sur mesure au Maroc](https://brakehydro.com/flexible-de-frein-sur-mesure-maroc/): fabrication, véhicules, test au banc, commande
 - [Blog technique](https://brakehydro.com/blog/): guides sur les durites de frein
 
 ## Guides

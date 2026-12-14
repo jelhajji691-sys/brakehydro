@@ -143,6 +143,12 @@ def main():
     import re
     sitemap = re.sub(r"(<loc>https://brakehydro.com/blog/</loc><lastmod>)[0-9-]+", r"\g<1>" + date.isoformat(), sitemap)
 
+    llms_path = ROOT / "llms.txt"
+    llms = llms_path.read_text(encoding="utf-8") if llms_path.exists() else None
+    if llms is not None and f"/blog/{a['slug']}/" not in llms:
+        line = f"- [{a['title']}](https://brakehydro.com/blog/{a['slug']}/)\n"
+        llms = insert_after(llms, "## Guides\n\n", line, "llms.txt")
+
     if args.dry_run:
         print(f"[dry-run] publierait {a['slug']} le {date_fr}")
         return
@@ -151,6 +157,8 @@ def main():
     (ROOT / "blog" / "index.html").write_text(blog_index, encoding="utf-8")
     (ROOT / "index.html").write_text(home, encoding="utf-8")
     (ROOT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    if llms is not None:
+        llms_path.write_text(llms, encoding="utf-8")
     (DRAFTS / "published").mkdir(exist_ok=True)
     shutil.move(str(draft), str(DRAFTS / "published" / draft.name))
     print(f"Publié : {a['title']} -> /blog/{a['slug']}/")

@@ -498,10 +498,11 @@ footer{ background:#ffffff; padding:36px 5%; display:flex; justify-content:space
 .fd-perks li{ position:relative; padding-left:26px; font-size:15px; line-height:1.6; color:var(--silver-light); }
 .fd-perks li::before{ content:''; position:absolute; left:0; top:9px; width:12px; height:2px; background:var(--orange); }
 .fd-perks strong{ color:white; font-weight:600; }
-.fd-counter-head{ display:flex; justify-content:space-between; font-family:'Barlow Condensed',sans-serif; font-size:14px; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; color:white; }
-.fd-counter-total{ color:var(--silver); }
-.fd-bar{ height:8px; border-radius:4px; background:rgba(255,255,255,0.08); overflow:hidden; }
-.fd-bar-fill{ height:100%; width:0; background:linear-gradient(90deg,#c44e00,#fb8500); border-radius:4px; transition:width 1s ease; }
+.fd-counter{ margin-top:4px; }
+.fd-counter-head{ display:flex; align-items:baseline; gap:12px; font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; color:white; }
+.fd-counter-num{ font-family:'Bebas Neue',sans-serif; font-size:64px; font-weight:400; line-height:.85; color:var(--orange-light); }
+.fd-bar{ height:14px; border-radius:7px; background:rgba(255,255,255,0.16); overflow:hidden; }
+.fd-bar-fill{ height:100%; width:0; background:linear-gradient(90deg,#c44e00,#fb8500); border-radius:7px; transition:width 1s ease; }
 .fd-card{ background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:34px; }
 .fd-card form{ display:flex; flex-direction:column; gap:16px; }
 .fd-card-title{ font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:1px; line-height:1.05; margin-bottom:4px; }
@@ -595,10 +596,6 @@ posthog.init('phc_DcAYg4HQiuc8A2xaFfYbxqsqpzTZNP3iFeGcGfFyYvwR',{api_host:'https
         <li><strong>Vos durites actuelles testées au banc, offert.</strong> Nous les passons sous pression et vous remettons un certificat de test.</li>
         <li><strong>Un objet collector numéroté.</strong> Réservé aux 50 fondateurs. On ne vous en dit pas plus.</li>
       </ul>
-      <div class="fd-counter" id="fd-counter" data-total="50" data-prises="0">
-        <div class="fd-counter-head"><span id="fd-counter-txt">Limité aux 50 premiers inscrits</span><span class="fd-counter-total">50 places</span></div>
-        <div class="fd-bar"><div class="fd-bar-fill" id="fd-bar-fill"></div></div>
-      </div>
     </div>
     <div class="fd-card">
       <form id="fd-form" action="https://formspree.io/f/xykbnzqv" method="POST">
@@ -633,6 +630,11 @@ posthog.init('phc_DcAYg4HQiuc8A2xaFfYbxqsqpzTZNP3iFeGcGfFyYvwR',{api_host:'https
         <div class="form-group">
           <label for="fd-vehicule">Votre véhicule (facultatif)</label>
           <input id="fd-vehicule" type="text" name="vehicule" placeholder="Ex. Yamaha MT-07, Toyota HDJ80, Peugeot 403…">
+        </div>
+        <!-- Compteur : mettre à jour data-prises avec le nombre réel d'inscrits -->
+        <div class="fd-counter" id="fd-counter" data-total="50" data-prises="3">
+          <div class="fd-counter-head"><span class="fd-counter-num" id="fd-counter-num">47</span><span id="fd-counter-txt">places restantes sur 50</span></div>
+          <div class="fd-bar" aria-hidden="true"><div class="fd-bar-fill" id="fd-bar-fill"></div></div>
         </div>
         <button type="submit" class="form-submit fd-submit">Réserver ma place →</button>
         <p class="fd-legal">En vous inscrivant, vous acceptez d'être informé de votre avantage membre fondateur et des actualités BrakeHydro. Désinscription sur simple demande. <a href="/confidentialite/">Politique de confidentialité</a></p>
@@ -1146,7 +1148,8 @@ if (window.netlifyIdentity) {
   if(c){
     var total=+c.dataset.total, prises=Math.min(+c.dataset.prises||0,total), reste=total-prises;
     document.getElementById('fd-bar-fill').style.width=(prises/total*100)+'%';
-    if(prises>0){ document.getElementById('fd-counter-txt').textContent = reste>0 ? 'Plus que '+reste+' places' : 'Complet'; }
+    document.getElementById('fd-counter-num').textContent = reste>0 ? reste : 'Complet';
+    document.getElementById('fd-counter-txt').textContent = reste>0 ? (reste>1?'places restantes':'place restante')+' sur '+total : '';
   }
   var f=document.getElementById('fd-form');
   if(!f) return;

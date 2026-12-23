@@ -632,7 +632,7 @@ posthog.init('phc_DcAYg4HQiuc8A2xaFfYbxqsqpzTZNP3iFeGcGfFyYvwR',{api_host:'https
           <label for="fd-vehicule">Votre véhicule (facultatif)</label>
           <input id="fd-vehicule" type="text" name="vehicule" placeholder="Ex. Yamaha MT-07, Toyota HDJ80, Peugeot 403…">
         </div>
-        <!-- Compteur : mettre à jour data-prises avec le nombre réel d'inscrits -->
+        <!-- Compteur automatique (/api/fondateurs) ; data-prises = valeur de secours -->
         <div class="fd-counter" id="fd-counter" data-total="50" data-prises="3">
           <div class="fd-counter-head"><span class="fd-counter-num" id="fd-counter-num">47</span><span id="fd-counter-txt">places restantes sur 50</span></div>
           <div class="fd-bar" aria-hidden="true"><div class="fd-bar-fill" id="fd-bar-fill"></div></div>
@@ -1146,12 +1146,19 @@ if (window.netlifyIdentity) {
 <script>
 (function(){
   var c=document.getElementById('fd-counter');
-  if(c){
-    var total=+c.dataset.total, prises=Math.min(+c.dataset.prises||0,total), reste=total-prises;
-    document.getElementById('fd-bar-fill').style.width=(prises/total*100)+'%';
+  function afficher(prises,total){
+    var reste=Math.max(total-prises,0);
+    document.getElementById('fd-bar-fill').style.width=((total-reste)/total*100)+'%';
     document.getElementById('fd-counter-num').textContent = reste>0 ? reste : 'Complet';
     document.getElementById('fd-counter-txt').textContent = reste>0 ? (reste>1?'places restantes':'place restante')+' sur '+total : '';
   }
+  function compteur(options){
+    return fetch('/api/fondateurs',options)
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ if(c && d.total>0 && d.prises>=0) afficher(d.prises,d.total); })
+      .catch(function(){});
+  }
+  if(c){ afficher(+c.dataset.prises||0,+c.dataset.total); compteur(); }
   var f=document.getElementById('fd-form');
   if(!f) return;
   f.addEventListener('submit',function(e){
@@ -1161,6 +1168,7 @@ if (window.netlifyIdentity) {
     fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
       .then(function(r){ if(!r.ok) throw new Error(r.status);
         try{ posthog.capture('inscription_fondateur',{univers:f.univers.value}); }catch(x){}
+        compteur({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.email.value}),keepalive:true});
         f.hidden=true; document.getElementById('fd-success').hidden=false; })
       .catch(function(){ err.hidden=false; btn.disabled=false; btn.textContent='Réserver ma place →'; });
   });

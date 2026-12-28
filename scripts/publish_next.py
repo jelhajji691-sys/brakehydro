@@ -92,8 +92,7 @@ def blog_card(a, date_fr):
 
 def home_card(a, date_fr):
     tags = "".join(f'<span class="article-tag">{esc(t)}</span>' for t in a["tags"][:5])
-    return (f'<div class="article-card" data-cat="{a["home_cat"]}" '
-            f'onclick="location.href=\'/blog/{a["slug"]}/\'">'
+    return (f'<a class="article-card" data-cat="{a["home_cat"]}" href="/blog/{a["slug"]}/">'
             f'<div class="article-thumb"><img src="{a["image"]}" alt="{esc(a["title"])}" loading="lazy">'
             f'<span class="article-cat cat-{"commercial" if a["home_cat"] == "commercial" else "technique"}">{esc(a["category"])}</span></div>'
             f'<div class="article-body"><div class="article-meta"><span>📅 {date_fr}</span>'
@@ -101,7 +100,7 @@ def home_card(a, date_fr):
             f'<div class="article-title">{esc(a["title"])}</div>'
             f'<p class="article-excerpt">{esc(a["description"])}</p>'
             f'<div class="article-tags">{tags}</div>'
-            f'<div class="read-more">Lire l\'article →</div></div></div>')
+            f'<div class="read-more">Lire l\'article →</div></div></a>')
 
 
 def insert_after(text, marker, snippet, label):
